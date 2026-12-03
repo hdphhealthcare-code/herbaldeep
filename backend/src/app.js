@@ -20,8 +20,10 @@ app.use(compression());
 // CORS Configuration
 const allowedOrigins = [
   'https://herbaldeep.vercel.app',
+  'https://herbaldeep.in',
+  'https://www.herbaldeep.in',
   ...clientUrl.split(',').map(url => url.trim()).filter(Boolean)
-];
+];;
 
 app.use(cors({
   origin: (origin, callback) => {
