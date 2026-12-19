@@ -8,8 +8,9 @@ const REFRESH_MARGIN_MS = 5 * 60 * 1000;
 /**
  * Low-level Xpressbees HTTP client.
  * - Logs in with XPRESSBEES_EMAIL / XPRESSBEES_PASSWORD, caches the JWT and refreshes it before it expires
- * - Sends `Authorization: Bearer <token>`; on HTTP 401 it logs in again once and retries
+ * - Sends `Authorization: Bearer <token>`; on an auth failure (401/403/"unauthenticated") it logs in again once and retries
  * - Xpressbees answers { status: true, data } on success and { status: false, message } on failure
+ * - Real HTTP status + response text are included in errors, so "Request failed" no longer hides the cause
  */
 let cache = { token: null, exp: 0 };
 let pending = null;
@@ -26,6 +27,8 @@ const jwtExpiry = (token) => {
   }
 };
 
+const snippet = (text) => String(text || '').replace(/\s+/g, ' ').trim().slice(0, 150);
+
 async function request(method, path, { body, token } = {}) {
   let res;
   try {
@@ -40,13 +43,30 @@ async function request(method, path, { body, token } = {}) {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (err) {
+    console.error('[xpressbees] network error:', err.code || err.name, err.message);
     throw new ApiError(502, `Could not reach Xpressbees: ${networkReason(err)}`);
   }
-  const json = await res.json().catch(() => null);
-  return { res, json };
+
+  const text = await res.text().catch(() => '');
+  let json = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    /* response was not JSON (HTML error page, empty body, etc.) */
+  }
+  return { res, json, text };
 }
 
 const failureMessage = (json) => reasonOf(json, ['message', 'errors', 'error', 'data'], 'Request failed');
+
+// True when the token is rejected, whichever way Xpressbees says it
+const authFailed = (res, json) =>
+  res.status === 401 ||
+  res.status === 403 ||
+  (json &&
+    !Array.isArray(json) &&
+    json.status === false &&
+    /unauth|token|expired|jwt/i.test(JSON.stringify(json.message || json)));
 
 async function getToken(force = false) {
   if (!isConfigured()) {
@@ -56,11 +76,14 @@ async function getToken(force = false) {
 
   if (!pending) {
     pending = (async () => {
-      const { res, json } = await request('POST', '/users/login', {
+      const { res, json, text } = await request('POST', '/users/login', {
         body: { email: xpressbees.email, password: xpressbees.password },
       });
       if (!json || json.status !== true || !json.data) {
-        throw new ApiError(502, `Xpressbees login failed: ${failureMessage(json) || `HTTP ${res.status}`}`);
+        const why = json ? failureMessage(json) : snippet(text) || 'empty response';
+        console.error(`[xpressbees] login failed: HTTP ${res.status} | ${why}`);
+        cache = { token: null, exp: 0 };
+        throw new ApiError(502, `Xpressbees login failed (HTTP ${res.status}): ${why}`);
       }
       cache = { token: json.data, exp: jwtExpiry(json.data) || Date.now() + 2 * 60 * 60 * 1000 };
       return cache.token;
@@ -70,11 +93,17 @@ async function getToken(force = false) {
 }
 
 async function call(method, path, body) {
-  let { res, json } = await request(method, path, { body, token: await getToken() });
-  if (res.status === 401) {
-    ({ res, json } = await request(method, path, { body, token: await getToken(true) }));
+  let { res, json, text } = await request(method, path, { body, token: await getToken() });
+
+  if (authFailed(res, json)) {
+    cache = { token: null, exp: 0 };
+    ({ res, json, text } = await request(method, path, { body, token: await getToken(true) }));
   }
-  if (json === null) throw new ApiError(502, `Xpressbees sent an invalid response (HTTP ${res.status})`);
+
+  if (json === null) {
+    console.error(`[xpressbees] invalid response on ${method} ${path}: HTTP ${res.status} | ${snippet(text)}`);
+    throw new ApiError(502, `Xpressbees sent an invalid response (HTTP ${res.status}): ${snippet(text) || 'empty'}`);
+  }
 
   // The NDR action API answers with an array of per-AWB results
   if (Array.isArray(json)) return json;
