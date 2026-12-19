@@ -29,6 +29,9 @@ const jwtExpiry = (token) => {
 
 const snippet = (text) => String(text || '').replace(/\s+/g, ' ').trim().slice(0, 150);
 
+const USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
+
 async function request(method, path, { body, token } = {}) {
   let res;
   try {
@@ -37,6 +40,7 @@ async function request(method, path, { body, token } = {}) {
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        'User-Agent': USER_AGENT,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
