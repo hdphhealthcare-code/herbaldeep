@@ -37,6 +37,11 @@ module.exports = {
     clientName: process.env.DELHIVERY_CLIENT_NAME || '', // optional, only used for rate quotes if Delhivery asks for it
     hsnCode: process.env.DELHIVERY_HSN_CODE || '',
   },
+  // Shadowfax (token from Shadowfax 360 > Resources). Staging: https://dale.staging.shadowfax.in/api
+  shadowfax: {
+    baseUrl: process.env.SHADOWFAX_BASE_URL || 'https://dale.shadowfax.in/api',
+    token: process.env.SHADOWFAX_API_TOKEN || '',
+  },
   // Your own GSTIN, printed on the CRM shipping label (falls back to the Ekart seller GSTIN)
   sellerGstin: (process.env.SELLER_GSTIN || process.env.EKART_SELLER_GST_TIN || '').trim().toUpperCase(),
   // Shiprocket (API user created in Shiprocket > Settings > API > Create API User; do not use your main login)

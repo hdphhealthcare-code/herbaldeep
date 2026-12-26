@@ -5,6 +5,7 @@ const { readParcel, requireCustomerAddress } = require('./shipping/common');
 const tracking = require('./trackingService');
 const { enrichCouriers, tagGroups, modeOf } = require('./shipping/rateMeta');
 const { snapshotOf } = require('../utils/customerSnapshot');
+const Customer = require('../models/Customer');
 
 /**
  * Connects a CRM order to a courier platform (Xpressbees, Shipmozo, Ekart, Delhivery or Shiprocket; see services/shipping/).
@@ -245,20 +246,44 @@ const xbNdr = async (order, input, awb, provider) => {
   return results;
 };
 
+// The new phone / address is stored in the CRM first, so it is never lost even if the courier cannot take it.
+const saveContact = async (order, phone, address, user) => {
+  if (!phone && !address) return;
+  if (phone && !/^\d{10}$/.test(phone)) throw new ApiError(400, 'Phone must be 10 digits');
+  const change = { ...(phone ? { mobile: phone } : {}), ...(address ? { address, area: '' } : {}) };
+  await Customer.updateOne({ _id: order.customer?._id || order.customer }, { $set: change });
+  order.customerSnapshot = { ...(order.customerSnapshot || snapshotOf(order.customer)), ...change };
+  log(order, `Customer ${[phone && 'phone number', address && 'address'].filter(Boolean).join(' and ')} updated in the CRM`, user._id);
+  await order.save();
+};
+
 exports.ndrAction = async (order, rawInput, user) => {
   const input = { ...rawInput, action: rawInput.action || 'Re-Attempt' };
   const awb = requireAwb(order);
   const provider = providerOf(order);
+  const phone = String(input.phone || '').trim();
+  const address = String(input.address || '').trim();
+  await saveContact(order, phone, address, user);
+  const hasContact = Boolean(phone || address);
+  const courierTakesContact = Boolean(provider.capabilities?.ndrContact);
   if (input.action === 'RTO' && (provider.ndrAction || provider.id === 'xpressbees') && !provider.capabilities?.ndrRto) {
     throw new ApiError(400, `${provider.displayName} does not take a return-to-origin request from the CRM. Undelivered parcels return by themselves after the attempts`);
   }
   let result;
-  if (provider.ndrAction) result = await provider.ndrAction(order, input);
-  else if (provider.id === 'xpressbees' && provider.ndrCreate) result = await xbNdr(order, input, awb, provider);
-  else throw new ApiError(400, `${provider.displayName} has no NDR API, so the CRM cannot send this. Ask for the re-attempt in the ${provider.displayName} panel`);
+  try {
+    if (provider.ndrAction) result = await provider.ndrAction(order, input);
+    else if (provider.id === 'xpressbees' && provider.ndrCreate) result = await xbNdr(order, input, awb, provider);
+    else throw new ApiError(400, `${provider.displayName} has no NDR API, so the CRM cannot send this. Ask for the re-attempt in the ${provider.displayName} panel`);
+  } catch (err) {
+    if (hasContact) err.message = `New contact details are saved in the CRM, but the courier did not take the request: ${err.message}`;
+    throw err;
+  }
+  const warning = hasContact && !courierTakesContact
+    ? `Saved in the CRM. ${provider.displayName} did not receive the new contact details from here: update them in the ${provider.displayName} panel too`
+    : undefined;
 
   const extra = [input.date && `on ${String(input.date).slice(0, 10)}`, input.phone && 'new phone', input.address && 'new address'].filter(Boolean).join(', ');
   log(order, `NDR ${input.action} requested from ${provider.displayName} (AWB ${awb})${extra ? `: ${extra}` : ''}${input.instructions ? `. Note: ${input.instructions}` : ''}`, user._id);
   patchShipping(order, { ndr: { ...(order.shipping?.ndr?.toObject?.() || order.shipping?.ndr || {}), lastAction: { action: input.action, date: input.date || null, by: String(user._id), at: new Date() } } });
-  return { order: await order.save(), result };
+  return { order: await order.save(), result: warning ? { ...(result || {}), warning } : result };
 };

@@ -8,6 +8,7 @@ const providers = {
   ekart: require('./ekart'),
   delhivery: require('./delhivery'),
   shiprocket: require('./shiprocket'),
+  shadowfax: require('./shadowfax'),
 };
 
 const get = (id) => {

@@ -8,7 +8,7 @@ import RateCalculatorTab from '@/components/shipping/RateCalculatorTab';
 export default function Page() {
   return (
     <RoleGuard roles={['admin']}>
-      <PageHeader title="Rate calculator" description="Compare Xpressbees, Shipmozo, Ekart, Delhivery and Shiprocket prices for any route." />
+      <PageHeader title="Rate calculator" description="Compare Xpressbees, Shipmozo, Ekart, Delhivery, Shiprocket and Shadowfax prices for any route." />
       <Card padded={false}><RateCalculatorTab /></Card>
     </RoleGuard>
   );

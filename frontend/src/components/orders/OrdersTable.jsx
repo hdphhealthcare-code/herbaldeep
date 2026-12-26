@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, Copy, Eye, EyeOff, FileText, MoreHorizontal, Pencil, Phone, RotateCcw, Truck, XCircle, Eye as View, Route } from 'lucide-react';
+import { CheckCircle2, Copy, Eye, EyeOff, FileText, MoreHorizontal, Pencil, Phone, RotateCcw, Trash2, Truck, XCircle, Eye as View, Route } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '@/lib/api';
 import { CANCELLABLE_STATUS, EDITABLE_STATUS, PRE_CONFIRM_STATUS, canCreateOrders, isAdminRole } from '@/lib/constants';
@@ -59,6 +59,18 @@ export default function OrdersTable({ rows, loading, selected, setSelected, role
     try {
       await api.post(`/orders/${r._id}/cancel`, {});
       toast.success(`${r.orderId} cancelled`);
+      onChanged?.();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const remove = async (r) => {
+    if (!window.confirm(`Delete order ${r.orderId} permanently? This cannot be undone.`)) return;
+    try {
+      await api.del(`/orders/${r._id}`);
+      toast.success(`${r.orderId} deleted`);
+      setSelected((s) => { const n = new Set(s); n.delete(r._id); return n; });
       onChanged?.();
     } catch (err) {
       toast.error(err.message);
@@ -192,6 +204,7 @@ export default function OrdersTable({ rows, loading, selected, setSelected, role
                             {creator && <MenuItem close={close} icon={Copy} href={`/orders/new?clone=${r._id}`}>Clone order</MenuItem>}
                             {admin && booked && awb && <MenuItem close={close} icon={FileText} onClick={() => setLabelOrder(r)}>Shipping label</MenuItem>}
                             {admin && CANCELLABLE_STATUS.includes(r.status) && (<><MenuDivider /><MenuItem close={close} icon={XCircle} danger onClick={() => cancel(r)}>Cancel order</MenuItem></>)}
+                            {admin && r.status === 'cancelled' && (<><MenuDivider /><MenuItem close={close} icon={Trash2} danger onClick={() => remove(r)}>Delete order</MenuItem></>)}
                           </>
                         )}
                       </Menu>

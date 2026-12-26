@@ -60,7 +60,7 @@ export function buildLabelHtml({ order, warehouse, sellerGstin }) {
   return `
 <div class="lbl">
   <div class="top">
-    <div class="brand"><img src="${esc(typeof window !== 'undefined' ? new URL(BRAND.logo, window.location.origin).href : BRAND.logo)}" alt="" width="26" height="26"/><b>${esc(BRAND.name.toUpperCase())}</b></div>
+    <div class="brand"><img src="${esc(typeof window !== 'undefined' ? new URL(BRAND.logo, window.location.origin).href : BRAND.logo)}" alt="${esc(BRAND.name)}"/>${BRAND.logoHasName ? '' : `<b>${esc(BRAND.name.toUpperCase())}</b>`}</div>
     <div class="pay ${cod ? 'cod' : ''}">${cod ? `COD<span>${esc(money(codAmount))}</span>` : 'PREPAID<span>Do not collect</span>'}</div>
   </div>
   <div class="courier"><b>${esc(s.courierName || 'Courier')}</b><span>${esc(s.provider ? s.provider[0].toUpperCase() + s.provider.slice(1) : '')}${s.mode ? ` &middot; ${s.mode === 'air' ? 'Air' : 'Surface'}` : ''}</span></div>
@@ -95,7 +95,7 @@ export const LABEL_CSS = `
   .lbl{width:384px;box-sizing:border-box;border:2px solid #000;padding:7px;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#000;background:#fff;line-height:1.35}
   .lbl *{box-sizing:border-box}
   .lbl .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1.5px solid #000}
-  .lbl .brand{display:flex;align-items:center;gap:7px;font-size:14px;letter-spacing:.12em} .lbl .brand img{height:32px;width:auto;max-width:150px;object-fit:contain}
+  .lbl .brand{display:flex;align-items:center;gap:7px;font-size:14px;letter-spacing:.12em} .lbl .brand img{height:52px;width:auto;max-width:170px;object-fit:contain}
   .lbl .pay{min-width:104px;border:2px solid #000;padding:3px 8px;font-weight:700;text-align:center;font-size:13px;line-height:1.15}
   .lbl .pay span{display:block;font-size:12px;font-weight:700} .lbl .pay.cod{background:#fff;color:#000}
   .lbl .pay:not(.cod) span{font-size:8px;font-weight:400;letter-spacing:.04em}

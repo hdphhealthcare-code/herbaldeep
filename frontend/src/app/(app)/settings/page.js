@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { api } from '@/lib/api';
 import { humanize } from '@/lib/format';
 import { useAuth } from '@/context/AuthContext';
+import RoleGuard from '@/components/layout/RoleGuard';
 import PageHeader from '@/components/ui/PageHeader';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
@@ -30,7 +31,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <>
+    <RoleGuard roles={['admin']}>
       <PageHeader title="Settings" description="Your account and password." />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Profile">
@@ -48,6 +49,6 @@ export default function SettingsPage() {
           </form>
         </Card>
       </div>
-    </>
+    </RoleGuard>
   );
 }

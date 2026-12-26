@@ -48,7 +48,7 @@ module.exports = {
   id: 'xpressbees',
   displayName: 'Xpressbees',
   autoHint: 'Xpressbees picks the courier by your account rules',
-  capabilities: { manifest: true, ndr: true, ndrAction: false, returnReasons: false, courierList: true },
+  capabilities: { ndrContact: true, manifest: true, ndr: true, ndrAction: false, returnReasons: false, courierList: true },
 
   isConfigured: client.isConfigured,
 

@@ -12,6 +12,7 @@ const ENV_HINT = {
   shipmozo: 'SHIPMOZO_PUBLIC_KEY and SHIPMOZO_PRIVATE_KEY',
   ekart: 'EKART_CLIENT_ID, EKART_USERNAME, EKART_PASSWORD and the EKART_SELLER_* details',
   shiprocket: 'SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD (use an API user created in Shiprocket > Settings > API)',
+  shadowfax: 'SHADOWFAX_API_TOKEN (and SHADOWFAX_BASE_URL: production https://dale.shadowfax.in/api, staging https://dale.staging.shadowfax.in/api)',
   delhivery: 'DELHIVERY_API_TOKEN (and DELHIVERY_BASE_URL: production https://track.delhivery.com, staging https://staging-express.delhivery.com)',
 };
 

@@ -145,7 +145,7 @@ module.exports = {
   id: 'ekart',
   displayName: 'Ekart',
   autoHint: 'Auto books Ekart Surface',
-  capabilities: { manifest: true, ndr: false, ndrAction: true, ndrRto: true, returnReasons: false, courierList: false },
+  capabilities: { ndrContact: true, manifest: true, ndr: false, ndrAction: true, ndrRto: true, returnReasons: false, courierList: false },
 
   isConfigured: client.isConfigured,
 

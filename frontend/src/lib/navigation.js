@@ -50,7 +50,7 @@ export const NAV_SECTIONS = [
     title: 'System',
     items: [
       { label: 'Users & Roles', href: '/users', icon: ShieldCheck, roles: [] },
-      { label: 'Settings', href: '/settings', icon: Settings, roles: ['admin', 'hr', 'agent', 'ndr'] },
+      { label: 'Settings', href: '/settings', icon: Settings, roles: ['admin'] },
     ],
   },
 ];

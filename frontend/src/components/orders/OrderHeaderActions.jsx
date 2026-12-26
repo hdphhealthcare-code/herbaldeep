@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Copy, FilePlus2, FileText, Pencil, RotateCcw, Truck, XCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { CheckCircle2, Copy, FilePlus2, FileText, Pencil, RotateCcw, Trash2, Truck, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '@/lib/api';
 import { CANCELLABLE_STATUS, EDITABLE_STATUS, PRE_CONFIRM_STATUS, canCreateOrders, isAdminRole } from '@/lib/constants';
@@ -44,6 +45,20 @@ export default function OrderHeaderActions({ order, invoice, role, onUpdated }) 
     if (ok) run('cancel', () => api.post(`/orders/${order._id}/cancel`, {}), 'Order cancelled');
   };
 
+  const router = useRouter();
+  const remove = async () => {
+    if (!window.confirm(`Delete order ${order.orderId} permanently? This cannot be undone.`)) return;
+    setBusy('delete');
+    try {
+      await api.del(`/orders/${order._id}`);
+      toast.success('Order deleted');
+      router.push('/orders');
+    } catch (err) {
+      toast.error(err.message);
+      setBusy('');
+    }
+  };
+
   return (
     <>
       {creator && pending && <Button icon={CheckCircle2} loading={busy === 'confirm'} onClick={confirm}>Confirm order</Button>}
@@ -59,6 +74,7 @@ export default function OrderHeaderActions({ order, invoice, role, onUpdated }) 
       {admin && CANCELLABLE_STATUS.includes(order.status) && (
         <Button variant="danger" icon={XCircle} loading={busy === 'cancel'} onClick={cancel}>Cancel order</Button>
       )}
+      {admin && order.status === 'cancelled' && <Button variant="danger" icon={Trash2} loading={busy === 'delete'} onClick={remove}>Delete order</Button>}
       <NdrBulkModal open={ndrOpen} orders={[order]} onClose={() => setNdrOpen(false)}
         onDone={async () => { try { onUpdated(await api.get(`/orders/${order._id}`)); } catch { /* the live refresh picks it up */ } }} />
     </>

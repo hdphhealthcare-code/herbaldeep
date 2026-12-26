@@ -5,7 +5,7 @@ import { BRAND } from '@/lib/brand';
 export default function BrandLogo({ compact = false, dark = false, size = 36 }) {
   return (
     <span className="flex items-center gap-3">
-      <img src={BRAND.logo} alt={BRAND.name} width={size} height={size} className="shrink-0 rounded-xl" />
+      <img src={BRAND.mark} alt={BRAND.name} width={size} height={size} className="shrink-0 rounded-xl bg-white p-0.5" />
       {!compact && (
         <span className="leading-tight">
           <span className={`block text-[15px] font-semibold tracking-tight ${dark ? 'text-white' : 'text-foreground'}`}>{BRAND.name}</span>

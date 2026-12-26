@@ -1,5 +1,6 @@
 const Order = require('../models/Order');
 const Customer = require('../models/Customer');
+const Invoice = require('../models/Invoice');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { parseListQuery, paginated } = require('../utils/pagination');
@@ -183,6 +184,18 @@ exports.cancel = asyncHandler(async (req, res) => {
   await respond(res, order);
 });
 
+// Permanently remove cancelled orders (stock already went back when they were cancelled)
+const removeCancelled = async (order) => {
+  if (order.status !== 'cancelled') throw new ApiError(400, 'Only a cancelled order can be deleted. Cancel it first');
+  if (await Invoice.exists({ order: order._id })) throw new ApiError(400, 'This order has an invoice, so it cannot be deleted');
+  await order.deleteOne();
+};
+
+exports.remove = asyncHandler(async (req, res) => {
+  await removeCancelled(await loadOrder(req));
+  res.json({ ok: true });
+});
+
 // ---------------- bulk ----------------
 const loadMany = async (req) => {
   const ids = [...new Set(Array.isArray(req.body?.ids) ? req.body.ids.map(String) : [])];
@@ -206,6 +219,11 @@ exports.bulkConfirm = asyncHandler(async (req, res) => {
 exports.bulkCancel = asyncHandler(async (req, res) => {
   const orders = await loadMany(req);
   res.json(summary(await service.runBulk(orders, (o) => service.cancelOrder(o, req.body.note, req.user))));
+});
+
+exports.bulkDelete = asyncHandler(async (req, res) => {
+  const orders = await loadMany(req);
+  res.json(summary(await service.runBulk(orders, removeCancelled)));
 });
 
 exports.bulkAssign = asyncHandler(async (req, res) => {

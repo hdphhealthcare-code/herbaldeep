@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Phone, RefreshCw, RotateCcw, Search } from 'lucide-react';
+import { Phone, RefreshCw, RotateCcw, Route, Search } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import useList from '@/hooks/useList';
 import { currency, formatDate } from '@/lib/format';
@@ -13,6 +13,7 @@ import EmptyState from '@/components/ui/EmptyState';
 import Spinner from '@/components/ui/Spinner';
 import LiveBadge from '@/components/common/LiveBadge';
 import NdrBulkModal from './NdrBulkModal';
+import LiveTrackModal from './LiveTrackModal';
 
 const TH = 'whitespace-nowrap px-4 py-3.5 text-left eyebrow';
 
@@ -27,6 +28,7 @@ export default function NdrTab() {
   const list = useList('/shipping/ndr', { provider: '', search: '' }, 20, { refreshMs: 30000 });
   const [selected, setSelected] = useState(new Set());
   const [acting, setActing] = useState(null);
+  const [tracking, setTracking] = useState(null);
 
   // The modal wants order-like rows: it needs _id, orderId and the provider
   const asOrder = (r) => ({ _id: r._id, orderId: r.orderId, provider: r.provider, shipping: { provider: r.provider, lastTrackStatus: r.lastTrackStatus } });
@@ -93,6 +95,7 @@ export default function NdrTab() {
                   </td>
                   <td className="max-w-[260px] px-4 py-4">
                     <p className="text-sm">{r.reason || 'Delivery attempt failed'}</p>
+                    {r.lastEvents?.[0] && <p className="mt-1 text-xs">Latest: {r.lastEvents[0].message}{r.lastEvents[0].location ? ` · ${r.lastEvents[0].location}` : ''}</p>}
                     <p className="mt-1 text-xs text-muted">{r.attempts ? `${r.attempts} attempt(s)` : ''}{r.raisedAt ? `${r.attempts ? ' · ' : ''}${formatDate(r.raisedAt)}` : ''}</p>
                   </td>
                   <td className="px-4 py-4">
@@ -101,7 +104,10 @@ export default function NdrTab() {
                     ) : <span className="text-xs text-muted">None yet</span>}
                   </td>
                   <td className="px-4 py-4 text-right">
-                    <Button size="sm" icon={RotateCcw} onClick={() => setActing([asOrder(r)])}>Take action</Button>
+                    <div className="flex justify-end gap-2">
+                      <Button size="sm" variant="secondary" icon={Route} onClick={() => setTracking(r)}>Track live</Button>
+                      <Button size="sm" icon={RotateCcw} onClick={() => setActing([asOrder(r)])}>Take action</Button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -110,6 +116,7 @@ export default function NdrTab() {
         </div>
       )}
       <Pagination meta={list.meta} onChange={list.setPage} />
+      <LiveTrackModal order={tracking} onClose={() => setTracking(null)} />
       <NdrBulkModal open={Boolean(acting)} orders={acting || []} onClose={() => setActing(null)} onDone={done} />
     </div>
   );

@@ -7,9 +7,9 @@ export const SHIPPING_STATUS = {
 };
 
 // Order of the platform buttons on the ship page and in filters
-export const PROVIDER_ORDER = ['shipmozo', 'ekart', 'delhivery', 'shiprocket', 'xpressbees'];
+export const PROVIDER_ORDER = ['shipmozo', 'ekart', 'delhivery', 'shiprocket', 'shadowfax', 'xpressbees'];
 
-export const PROVIDER_LABEL = { xpressbees: 'Xpressbees', shipmozo: 'Shipmozo', ekart: 'Ekart', delhivery: 'Delhivery', shiprocket: 'Shiprocket' };
+export const PROVIDER_LABEL = { xpressbees: 'Xpressbees', shipmozo: 'Shipmozo', ekart: 'Ekart', delhivery: 'Delhivery', shiprocket: 'Shiprocket', shadowfax: 'Shadowfax' };
 
 /**
  * Loads the courier's own shipping label for an order.

@@ -12,8 +12,7 @@ export default function InvoicePrint({ invoice }) {
         <div>
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={BRAND.logo} alt={BRAND.name} width={40} height={40} className="rounded-lg" />
-            <h2 className="text-xl font-semibold text-foreground">{BRAND.company}</h2>
+            <img src={BRAND.logo} alt={BRAND.company} className="h-16 w-auto" />
           </div>
           {BRAND.contact && <p className="mt-1 text-xs text-muted">{BRAND.contact}</p>}
         </div>

@@ -10,7 +10,7 @@ connectDB()
   .then(() => app.listen(port, () => {
     console.log(`API running on http://localhost:${port}`);
     // Which courier servers are used. Every one must be the courier's real server (the test mock lives only in backend/tests)
-    ['xpressbees', 'shipmozo', 'ekart', 'delhivery', 'shiprocket'].forEach((id) => {
+    ['xpressbees', 'shipmozo', 'ekart', 'delhivery', 'shiprocket', 'shadowfax'].forEach((id) => {
       const c = env[id] || {};
       const live = Object.entries(c).some(([k, v]) => /key|token|email|username|password|clientId/i.test(k) && v);
       if (!live) return console.log(`  ${id.padEnd(10)} not configured`);

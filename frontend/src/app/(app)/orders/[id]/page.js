@@ -24,8 +24,7 @@ const LIVE_MS = 30000;
 export default function OrderDetailPage() {
   const { id } = useParams();
   const { user } = useAuth();
-  const isAgent = user.role === 'agent';
-  const admin = isAdminRole(user.role); // only an admin sees shipping, invoices and the agent panel
+  const admin = isAdminRole(user.role); // only an admin can ship, invoice and assign agents
   const { data: loaded, loading, error } = useFetch(`/orders/${id}`);
   const { data: invoices } = useFetch(admin ? '/invoices' : null, { order: id });
   const [order, setOrder] = useState(null);
@@ -44,7 +43,7 @@ export default function OrderDetailPage() {
     if (busy.current || !order) return;
     busy.current = true;
     try {
-      const open = !isAgent && order.shipping?.status === 'booked' && !FINAL_STATUS.includes(order.status);
+      const open = order.shipping?.status === 'booked' && !FINAL_STATUS.includes(order.status);
       if (open) {
         try {
           const res = await api.get(`/shipping/orders/${id}/track`);
@@ -62,7 +61,7 @@ export default function OrderDetailPage() {
     } finally {
       busy.current = false;
     }
-  }, [id, order, isAgent]);
+  }, [id, order]);
 
   usePolling(refresh, LIVE_MS, Boolean(order) && !FINAL_STATUS.includes(order.status));
 
@@ -85,7 +84,7 @@ export default function OrderDetailPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <OrderSummary order={order} />
-          {admin && <ShippingPanel order={order} track={track} onUpdated={onUpdated} onTrack={setTrack} />}
+          {(admin || order.shipping?.status === 'booked') && <ShippingPanel readOnly={!admin} order={order} track={track} onUpdated={onUpdated} onTrack={setTrack} />}
         </div>
         <div className="space-y-6">
           <OrderLiveStatus order={order} updatedAt={updatedAt} />

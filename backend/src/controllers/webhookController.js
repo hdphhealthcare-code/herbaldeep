@@ -30,7 +30,9 @@ exports.receive = asyncHandler(async (req, res) => {
   // Delhivery nests everything under Shipment.Status and uses its own status words: its provider translates them
   const dl = req.params?.provider === 'delhivery' ? require('../services/shipping/delhivery').fromWebhook(body) : null;
   const awb = dl ? dl.awb : deepFind(body, AWB_KEYS, 3);
-  const status = dl ? dl.status : deepFind(body, STATUS_KEYS, 3);
+  const raw = dl ? dl.status : deepFind(body, STATUS_KEYS, 3);
+  // Shadowfax pushes short codes (ofd, nc, rto_d ...): translate them first
+  const status = raw && req.params?.provider === 'shadowfax' ? require('../services/shipping/shadowfax').statusText(deepFind(body, ['status_id'], 3) || raw) : raw;
   if (!awb || !status) return res.json({ ok: true, matched: false });
 
   const order = await Order.findOne({ 'shipping.awb': String(awb), 'shipping.status': 'booked' });

@@ -242,8 +242,8 @@ exports.bulkNdr = asyncHandler(async (req, res) => {
   for (const order of orders) {
     try {
       if (order.status !== 'ndr') throw new ApiError(400, 'This order is not in NDR, so there is nothing to act on');
-      await svc.ndrAction(order, { action, date, instructions, phone, address }, req.user);
-      results.push({ id: String(order._id), orderId: order.orderId, ok: true });
+      const { result } = await svc.ndrAction(order, { action, date, instructions, phone, address }, req.user);
+      results.push({ id: String(order._id), orderId: order.orderId, ok: true, message: result?.warning });
     } catch (err) {
       results.push({ id: String(order._id), orderId: order.orderId, ok: false, message: err.message });
     }

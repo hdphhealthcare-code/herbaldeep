@@ -131,7 +131,7 @@ export default function OrdersFilters({
             <div className="space-y-3 p-3">
               {[
                 ['payment', 'Payment', [{ value: 'PREPAID', label: 'Prepaid' }, { value: 'COD', label: 'COD' }]],
-                ['provider', 'Courier platform', [{ value: 'xpressbees', label: 'Xpressbees' }, { value: 'shipmozo', label: 'Shipmozo' }, { value: 'ekart', label: 'Ekart' }, { value: 'delhivery', label: 'Delhivery' }, { value: 'shiprocket', label: 'Shiprocket' }]],
+                ['provider', 'Courier platform', [{ value: 'xpressbees', label: 'Xpressbees' }, { value: 'shipmozo', label: 'Shipmozo' }, { value: 'ekart', label: 'Ekart' }, { value: 'delhivery', label: 'Delhivery' }, { value: 'shiprocket', label: 'Shiprocket' }, { value: 'shadowfax', label: 'Shadowfax' }]],
                 ['agent', 'Agent', agents],
               ].map(([key, label, options]) => (
                 <label key={key} className="block text-xs">

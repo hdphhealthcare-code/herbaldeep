@@ -47,7 +47,7 @@ const shippingSchema = new mongoose.Schema(
       enum: ['not_pushed', 'booked', 'cancelled'],
       default: 'not_pushed',
     },
-    provider: { type: String, enum: ['xpressbees', 'shipmozo', 'ekart', 'delhivery', 'shiprocket'] }, // which courier platform holds this booking
+    provider: { type: String, enum: ['xpressbees', 'shipmozo', 'ekart', 'delhivery', 'shiprocket', 'shadowfax'] }, // which courier platform holds this booking
     providerOrderId: String, // order id sent to the provider (changes after a cancel + rebook)
     attempts: { type: Number, default: 0 }, // number of cancelled bookings so far
     lrNumber: String,

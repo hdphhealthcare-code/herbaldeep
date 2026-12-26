@@ -14,7 +14,7 @@ const Fact = ({ label, value }) => (value ? (
 ) : null);
 
 // Not shipped yet: pick a courier and "Ship now". Shipped: AWB, label, manifest, cancel, return, and the live scan history.
-export default function ShippingPanel({ order, track, onUpdated, onTrack }) {
+export default function ShippingPanel({ order, track, onUpdated, onTrack, readOnly = false }) {
   const s = order.shipping || { status: 'not_pushed' };
   const meta = SHIPPING_STATUS[s.status] || SHIPPING_STATUS.not_pushed;
   const booked = s.status === 'booked';
@@ -43,7 +43,7 @@ export default function ShippingPanel({ order, track, onUpdated, onTrack }) {
       )}
       {booked ? (
         <div className="space-y-4">
-          <ShipmentActions order={order} track={track} onTrack={onTrack} onUpdated={onUpdated} />
+          {!readOnly && <ShipmentActions order={order} track={track} onTrack={onTrack} onUpdated={onUpdated} />}
           <TrackingDetails data={details} />
         </div>
       ) : (

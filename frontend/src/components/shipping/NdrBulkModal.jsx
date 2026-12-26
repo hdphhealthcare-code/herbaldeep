@@ -29,6 +29,7 @@ export default function NdrBulkModal({ open, orders = [], onClose, onDone }) {
 
   const providerOf = (o) => o.shipping?.provider || o.provider || 'xpressbees';
   const rtoOk = orders.length > 0 && orders.every((o) => providers.byId[providerOf(o)]?.capabilities?.ndrRto);
+  const noContact = single && !providers.byId[providerOf(orders[0])]?.capabilities?.ndrContact;
   const noApi = orders.filter((o) => providerOf(o) === 'shipmozo'); // Shipmozo publishes no NDR API
   const reattempt = f.action === 'Re-Attempt';
 
@@ -62,7 +63,7 @@ export default function NdrBulkModal({ open, orders = [], onClose, onDone }) {
           {report.results.map((r) => (
             <li key={r.id} className="flex items-start gap-2">
               {r.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />}
-              <span><b className="num">{r.orderId}</b>{r.ok ? ' sent to the courier' : <span className="text-danger"> {r.message}</span>}</span>
+              <span><b className="num">{r.orderId}</b>{r.ok ? (r.message ? <span className="text-warning"> {r.message}</span> : ' sent to the courier') : <span className="text-danger"> {r.message}</span>}</span>
             </li>
           ))}
         </ul>
@@ -87,6 +88,7 @@ export default function NdrBulkModal({ open, orders = [], onClose, onDone }) {
             <>
               <Input label="Updated phone (optional)" inputMode="numeric" maxLength={10} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, '') })} />
               <Textarea label="Updated address (optional)" rows={2} value={f.address} onChange={set('address')} />
+              {noContact && <p className="text-xs text-warning">A new phone or address is saved in the CRM. This courier cannot receive it from here, so update it in the courier panel too.</p>}
             </>
           )}
           <Textarea label="Instructions for the courier (optional)" rows={2} value={f.instructions} onChange={set('instructions')} />

@@ -135,7 +135,7 @@ module.exports = {
   displayName: 'Shiprocket',
   autoHint: 'Shiprocket assigns the best courier on your account',
   // manifest = pickup request + manifest PDF. ndrAction = re-attempt / return. No return-reason list.
-  capabilities: { manifest: true, ndr: false, ndrAction: true, ndrRto: true, returnReasons: false, courierList: false, returns: false },
+  capabilities: { ndrContact: true, manifest: true, ndr: false, ndrAction: true, ndrRto: true, returnReasons: false, courierList: false, returns: false },
 
   isConfigured: client.isConfigured,
 

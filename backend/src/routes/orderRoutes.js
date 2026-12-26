@@ -17,6 +17,7 @@ router.get('/label-meta', authorize('admin', 'agent', 'ndr'), c.labelMeta);
 
 router.post('/bulk/confirm', authorize('admin', 'agent'), c.bulkConfirm);
 router.post('/bulk/cancel', authorize('admin'), c.bulkCancel);
+router.post('/bulk/delete', authorize('admin'), c.bulkDelete);
 router.post('/bulk/assign-agent', authorize('admin'), c.bulkAssign);
 router.post('/bulk/import', authorize('admin', 'agent'), c.bulkImport);
 router.post('/bulk/labels', authorize('admin'), c.bulkLabels);
@@ -27,5 +28,7 @@ router.put('/:id', authorize('admin', 'agent'), c.update);
 router.post('/:id/confirm', authorize('admin', 'agent'), c.confirm);
 router.put('/:id/assign-agent', authorize('admin'), c.assignAgent);
 router.post('/:id/cancel', authorize('admin'), c.cancel);
+
+router.delete('/:id', authorize('admin'), c.remove);
 
 module.exports = router;

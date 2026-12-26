@@ -13,7 +13,7 @@ export default function Page() {
       <PageHeader title="NDR / Exceptions"
         description={user.role === 'agent'
           ? 'Your orders whose delivery failed. Ask the courier to re-attempt, on any courier platform.'
-          : 'Failed deliveries from every courier platform (Xpressbees, Shipmozo, Ekart, Delhivery, Shiprocket). Act on one order or many at once.'} />
+          : 'Failed deliveries from every courier platform (Xpressbees, Shipmozo, Ekart, Delhivery, Shiprocket, Shadowfax). Act on one order or many at once.'} />
       <Card padded={false}><NdrTab /></Card>
     </RoleGuard>
   );

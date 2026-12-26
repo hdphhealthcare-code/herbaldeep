@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/FormField';
 
 const EMPTY = { title: '', name: '', phone: '', gstNumber: '', email: '', address: '', address2: '', city: '', state: '', pincode: '', isDefault: false };
 
-// Pickup locations. Stored in the CRM and sent with each booking (Shipmozo, Ekart, Delhivery and Shiprocket get them registered automatically).
+// Pickup locations. Stored in the CRM and sent with each booking (Shipmozo, Ekart, Delhivery, Shiprocket and Shadowfax get them registered automatically).
 export default function WarehousesTab() {
   const wh = useWarehouses();
   const [editing, setEditing] = useState(null); // null closed, {} new, record = edit
@@ -91,7 +91,7 @@ export default function WarehousesTab() {
   return (
     <div>
       <div className="flex items-center justify-between gap-3 border-b border-border p-4">
-        <p className="text-sm text-muted">Pickup locations shared by all couriers. Shipmozo, Ekart, Delhivery and Shiprocket get the location registered on their side automatically on the first booking.</p>
+        <p className="text-sm text-muted">Pickup locations shared by all couriers. Shipmozo, Ekart, Delhivery, Shiprocket and Shadowfax get the location registered on their side automatically on the first booking.</p>
         <Button icon={Plus} onClick={() => openForm()}>Add warehouse</Button>
       </div>
       {wh.error ? <p className="p-5 text-sm text-danger">{wh.error}</p>

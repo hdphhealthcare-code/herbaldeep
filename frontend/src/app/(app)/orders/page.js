@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { CheckCircle2, Printer, Plus, RefreshCw, Download as DownloadIcon, RotateCcw, Upload, UserPlus, XCircle } from 'lucide-react';
+import { CheckCircle2, Printer, Plus, RefreshCw, Download as DownloadIcon, RotateCcw, Upload, UserPlus, XCircle, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
@@ -155,6 +155,11 @@ function OrdersPage() {
     }
   };
 
+  const deleteSelected = () => {
+    if (!window.confirm(`Permanently delete the cancelled orders among the ${selected.size} selected? This cannot be undone.`)) return;
+    runBulk('/orders/bulk/delete', 'Delete orders');
+  };
+
   const bulk = [
     ...(canCreateOrders(role) ? [{ label: 'Confirm selected orders', icon: CheckCircle2, onClick: confirmSelected }] : []),
     ...(admin ? [{ label: 'Assign to agent', icon: UserPlus, onClick: () => setAssignOpen(true) }] : []),
@@ -162,6 +167,7 @@ function OrdersPage() {
     ...(ndrTeam ? [{ label: 'NDR action on selected', icon: RotateCcw, onClick: () => setNdrOrders(selectedRows) }] : []),
     ...(!isAgent ? [{ label: 'Export selected as CSV', icon: DownloadIcon, onClick: () => downloadCsv('selected-orders.csv', CSV_HEAD, selectedRows.map(csvRow)) }] : []), // an agent cannot download orders
     ...(admin ? [{ label: 'Cancel selected orders', icon: XCircle, danger: true, onClick: cancelSelected }] : []),
+    ...(admin ? [{ label: 'Delete cancelled orders', icon: Trash2, danger: true, onClick: deleteSelected }] : []),
   ];
 
   const description = isAgent ? 'Your orders only. Create an order, confirm it, and the admin ships it.'
